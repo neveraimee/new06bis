@@ -23,12 +23,6 @@ def test_battle(factory1: CreatureFactory, factory2: CreatureFactory) -> None:
     print(fighter2.attack())
 
 
-
-
-
-
-
-
 def main() -> None:
     test_factory(FlameFactory())
     print()
@@ -37,8 +31,6 @@ def main() -> None:
     print()
 
     test_battle(FlameFactory(), TransformCreatureFactory())
-
-
 
 
 if __name__ == "__main__":

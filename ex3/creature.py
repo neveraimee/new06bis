@@ -7,11 +7,9 @@ class Creature(ABC):
         self.name = name
         self._creature_type = creature_type
 
-
     @abstractmethod
     def attack(self) -> str:
         pass
-
 
     def describe(self) -> str:
         return f"{self.name} is a {self._creature_type} type Creature"
@@ -36,7 +34,7 @@ class Pyrodon(Creature):
 class Shiftling(Creature, TransformCapability):
     def __init__(self) -> None:
         super().__init__("Shiftling", "Normal")
-        self._transformed = False # inherits and has a unique ability
+        self._transformed = False  # inherits and has a unique ability
 
     def attack(self) -> str:
         if self._transformed:

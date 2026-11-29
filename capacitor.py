@@ -1,6 +1,7 @@
 from ex3 import TransformCreatureFactory
 from ex3.capability import TransformCapability
 
+
 def main() -> None:
     print("Testing Creature with transform capability")
     factory = TransformCreatureFactory()

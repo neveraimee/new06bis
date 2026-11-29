@@ -1,12 +1,13 @@
 from ex3 import CreatureFactory, FlameFactory, TransformCreatureFactory
-from ex4 import AggressiveStrategy, BattleStrategy, InvalidStrategyError, NormalStrategy
+from ex4 import (AggressiveStrategy, BattleStrategy,
+                 InvalidStrategyError, NormalStrategy)
 
 
 def battle(opponents: list[tuple[CreatureFactory, BattleStrategy]]) -> None:
     print("*** Tournament ***")
     print(f"{len(opponents)} opponents involved")
     fighters = [(factory.create_base(), strategy)
-        for factory, strategy in opponents] #list comp??
+                for factory, strategy in opponents]  # list comp
     try:
         for i in range(len(fighters)):
             for j in range(i + 1, len(fighters)):
@@ -24,7 +25,8 @@ def battle(opponents: list[tuple[CreatureFactory, BattleStrategy]]) -> None:
         print(f"Battle error, aborting tournament: {e}")
 
 
-def show(title: str, opponents: list[tuple[CreatureFactory, BattleStrategy]]) -> None:
+def show(title: str, opponents: list[tuple[CreatureFactory,
+                                           BattleStrategy]]) -> None:
     print(title)
     names = ", ".join(
         f"({factory.create_base().name}"
@@ -37,7 +39,6 @@ def show(title: str, opponents: list[tuple[CreatureFactory, BattleStrategy]]) ->
 def main() -> None:
     flame = FlameFactory()
     transform = TransformCreatureFactory()
-
 
     show("Tournament 0 (basic)",
          [(flame, NormalStrategy()), (transform, AggressiveStrategy())])

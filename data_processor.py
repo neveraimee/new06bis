@@ -7,37 +7,35 @@ class DataProcessor(ABC):
         self._storage: list[str] = []
         self._rank: int = 0
 
-
     @abstractmethod
     def validate(self, data: Any) -> bool:
         pass
-
 
     @abstractmethod
     def ingest(self, data: Any) -> None:
         pass
 
-
     def output(self) -> tuple[int, str]:
-        item = self._storage.pop(0) # remove oldest thing 
-        rank = self._rank 
+        item = self._storage.pop(0)  # remove oldest thing
+        rank = self._rank
         self._rank += 1
         return (rank, item)
 
 
 class NumericProcessor(DataProcessor):
     def validate(self, data: Any) -> bool:
-        if isinstance(data, list): # isinstance is a True/False
-            return all(isinstance(x, (int, float)) for x in data) # all = is everything True?
-        
+        if isinstance(data, list):  # isinstance is a True/False
+            return all(isinstance(x, (int, float)) for x in data)
+            # all = is everything True?
+
         return isinstance(data, (int, float))
 
     def ingest(self, data: int | float | list[int | float]) -> None:
-        if not self.validate(data): # reject non numeric
-            raise ValueError("Improper numeric data") 
-        
-        if isinstance(data, list): # if in list
-            for item in data: 
+        if not self.validate(data):  # reject non numeric
+            raise ValueError("Improper numeric data")
+
+        if isinstance(data, list):  # if in list
+            for item in data:
                 self._storage.append(str(item))
         else:
             self._storage.append(str(data))
@@ -60,6 +58,7 @@ class TextProcessor(DataProcessor):
         else:
             self._storage.append(data)
 
+
 # log is a dict that has two str keys
 class LogProcessor(DataProcessor):
     # is it a dict?
@@ -67,12 +66,13 @@ class LogProcessor(DataProcessor):
     # are its keys strings?
 
     def is_log(self, data: Any) -> bool:
-        if not isinstance(data, dict): # if not dict
+        if not isinstance(data, dict):  # if not dict
             return False
         if "log_level" not in data or "log_message" not in data:
             return False
         return all(
-            isinstance(x, str) and isinstance(y, str) # if both parts of dict are str
+            isinstance(x, str) and isinstance(y, str)
+            # if both parts of dict are str
             for x, y in data.items()
         )
 
@@ -80,7 +80,8 @@ class LogProcessor(DataProcessor):
         return f"{data['log_level']}: {data['log_message']}"
 
     def validate(self, data: Any) -> bool:
-        if isinstance(data, list): # we still have to do the list check bc it can be a listdict
+        if isinstance(data, list):
+            # we still have to do the list check bc it can be a listdict
             return all(self.is_log(x) for x in data)
 
         return self.is_log(data)
@@ -97,7 +98,6 @@ class LogProcessor(DataProcessor):
             self._storage.append(self.format_log(data))
 
 
-
 def main() -> None:
     print("=== Code Nexus - Data Processor ===")
     print()
@@ -110,7 +110,7 @@ def main() -> None:
         numeric.ingest("foo")
     except ValueError as e:
         print(f"Got exception: {e}")
-    numbers = [1, 2, 3, 4, 5]
+    numbers: list[int | float] = [1, 2, 3, 4, 5]
     print("Processing data: [1, 2, 3, 4, 5]")
     numeric.ingest(numbers)
     print("Extracting 3 values...")
@@ -134,17 +134,15 @@ def main() -> None:
     print("Testing Log Processor...")
     log = LogProcessor()
     print(f"Trying to validate input 'Hello': {log.validate('Hello')}")
-    logs = [{'log_level': 'NOTICE', 'log_message': 'Connection to server'}, 
+    logs = [{'log_level': 'NOTICE', 'log_message': 'Connection to server'},
             {'log_level': 'ERROR', 'log_message': 'Unauthorized access!!'}]
     print(f"Processing data: {logs}")
     log.ingest(logs)
 
-    print(f"Extracting 2 values...")
+    print("Extracting 2 values...")
     for _ in range(2):
         rank, value = log.output()
         print(f"Log entry {rank}: {value}")
-
-
 
 
 if __name__ == "__main__":

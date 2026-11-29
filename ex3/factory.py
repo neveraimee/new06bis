@@ -26,4 +26,3 @@ class TransformCreatureFactory(CreatureFactory):
 
     def create_evolved(self) -> Creature:
         return Morphagon()
-    

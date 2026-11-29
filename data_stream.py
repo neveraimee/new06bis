@@ -7,45 +7,41 @@ class DataProcessor(ABC):
         self._storage: list[str] = []
         self._rank: int = 0
 
-
     @abstractmethod
     def validate(self, data: Any) -> bool:
         pass
-
 
     @abstractmethod
     def ingest(self, data: Any) -> None:
         pass
 
-
     def get_remaining(self) -> int:
         return len(self._storage)
-
 
     def get_total(self) -> int:
         return self.get_remaining() + self._rank
 
-
     def output(self) -> tuple[int, str]:
-        item = self._storage.pop(0) # remove oldest thing 
-        rank = self._rank 
+        item = self._storage.pop(0)  # remove oldest thing
+        rank = self._rank
         self._rank += 1
         return (rank, item)
 
 
 class NumericProcessor(DataProcessor):
     def validate(self, data: Any) -> bool:
-        if isinstance(data, list): # isinstance is a True/False
-            return all(isinstance(x, (int, float)) for x in data) # all = is everything True?
-        
+        if isinstance(data, list):  # isinstance is a True/False
+            return all(isinstance(x, (int, float)) for x in data)
+            # all = is everything True?
+
         return isinstance(data, (int, float))
 
     def ingest(self, data: int | float | list[int | float]) -> None:
-        if not self.validate(data): # reject non numeric
-            raise ValueError("Improper numeric data") 
-        
-        if isinstance(data, list): # if in list
-            for item in data: 
+        if not self.validate(data):  # reject non numeric
+            raise ValueError("Improper numeric data")
+
+        if isinstance(data, list):  # if in list
+            for item in data:
                 self._storage.append(str(item))
         else:
             self._storage.append(str(data))
@@ -68,6 +64,7 @@ class TextProcessor(DataProcessor):
         else:
             self._storage.append(data)
 
+
 # log is a dict that has two str keys
 class LogProcessor(DataProcessor):
     # is it a dict?
@@ -75,12 +72,13 @@ class LogProcessor(DataProcessor):
     # are its keys strings?
 
     def is_log(self, data: Any) -> bool:
-        if not isinstance(data, dict): # if not dict
+        if not isinstance(data, dict):  # if not dict
             return False
         if "log_level" not in data or "log_message" not in data:
             return False
         return all(
-            isinstance(x, str) and isinstance(y, str) # if both parts of dict are str
+            isinstance(x, str) and isinstance(y, str)
+            # if both parts of dict are str
             for x, y in data.items()
         )
 
@@ -88,7 +86,8 @@ class LogProcessor(DataProcessor):
         return f"{data['log_level']}: {data['log_message']}"
 
     def validate(self, data: Any) -> bool:
-        if isinstance(data, list): # we still have to do the list check bc it can be a listdict
+        if isinstance(data, list):
+            # we still have to do the list check bc it can be a listdict
             return all(self.is_log(x) for x in data)
 
         return self.is_log(data)
@@ -105,15 +104,6 @@ class LogProcessor(DataProcessor):
             self._storage.append(self.format_log(data))
 
 
-
-
-
-
-
-
-
-
-
 class DataStream:
     def __init__(self) -> None:
         self._processors: list[DataProcessor] = []
@@ -123,7 +113,7 @@ class DataStream:
 
     def process_stream(self, stream: list[Any]) -> None:
         for element in stream:
-            handled = False # default to false 
+            handled = False  # default to false
             for proc in self._processors:
                 if proc.validate(element):
                     proc.ingest(element)
@@ -131,12 +121,11 @@ class DataStream:
                     break
             if not handled:
                 print("DataStream error - "
-                     f"Can't process element in stream: {element}")
-
+                      f"Can't process element in stream: {element}")
 
     def print_processors_stats(self) -> None:
         print("== DataStream statistics ==")
-        if not self._processors: # if processor list is empty
+        if not self._processors:  # if processor list is empty
             print("No processor found, no data")
         else:
             for proc in self._processors:
@@ -144,19 +133,6 @@ class DataStream:
                 name = type(proc).__name__.replace("Processor", " Processor")
                 print(f"{name}: total {proc.get_total()} items processed,"
                       f" remaining {proc.get_remaining()} on processor")
-                
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def main() -> None:
@@ -175,7 +151,8 @@ def main() -> None:
     batch: list[Any] = [
         "Hello world",
         [3.14, -1, 2.71],
-        [{"log_level": "WARNING", "log_message": "Telnet access! Use ssh intstead"},
+        [{"log_level": "WARNING",
+          "log_message": "Telnet access! Use ssh intstead"},
          {"log_level": "INFO", "log_message": "User wil is connected"}],
         42,
         ["Hi", "five"]
@@ -205,14 +182,6 @@ def main() -> None:
     for _ in range(1):
         log.output()
     stream.print_processors_stats()
-
-
-
-
-
-
-
-
 
 
 if __name__ == "__main__":

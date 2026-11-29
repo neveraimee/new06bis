@@ -20,11 +20,9 @@ class BattleStrategy(ABC):
 class NormalStrategy(BattleStrategy):
     def is_valid(self, creature: Creature) -> bool:
         return True
-            
 
     def act(self, creature: Creature) -> None:
         print(creature.attack())
-
 
 
 class AggressiveStrategy(BattleStrategy):
@@ -39,9 +37,3 @@ class AggressiveStrategy(BattleStrategy):
         print(creature.transform())
         print(creature.attack())
         print(creature.revert())
-
-
-    
-
-    
-
