@@ -109,13 +109,13 @@ class ExportPlugin(Protocol):
         pass
 
 
-class CSVExport:
+class CSVExport(ExportPlugin):
     def process_output(self, data: list[tuple[int, str]]) -> None:
         print("CSV Output:")
         print(",".join(value for _, value in data))
 
 
-class JSONExport:  # format it like a dict
+class JSONExport(ExportPlugin):  # format it like a dict
     def process_output(self, data: list[tuple[int, str]]) -> None:
         print("JSON Output:")
         pieces = ", ".join(f'"item_{rank}": "{value}"' for rank, value in data)
@@ -167,6 +167,7 @@ def main() -> None:
     print("=== Code Nexus - Data Pipeline ===")
     print()
     print("Initialize Data Stream...")
+    print()
     stream = DataStream()
     stream.print_processors_stats()
     print()
@@ -188,11 +189,13 @@ def main() -> None:
     ]
     print(f"Send first batch of data on stream: {batch}")
     stream.process_stream(batch)
+    print()
     stream.print_processors_stats()
     print()
 
     print("Send 3 processed data from each processor to a CSV plugin:")
     stream.output_pipeline(3, CSVExport())
+    print()
     stream.print_processors_stats()
     print()
 
@@ -207,11 +210,13 @@ def main() -> None:
     ]
     print(f"Send another batch of data: {batch2}")
     stream.process_stream(batch2)
+    print()
     stream.print_processors_stats()
     print()
 
     print("Send 5 processed data from each processor to a JSON plugin:")
     stream.output_pipeline(5, JSONExport())
+    print()
     stream.print_processors_stats()
 
 

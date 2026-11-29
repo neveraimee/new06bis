@@ -25,7 +25,8 @@ class DataProcessor(ABC):
 class NumericProcessor(DataProcessor):
     def validate(self, data: Any) -> bool:
         if isinstance(data, list):  # isinstance is a True/False
-            return all(isinstance(x, (int, float)) for x in data)
+            return all(isinstance(x, (int, float)) and not isinstance(x, bool)
+                       for x in data)
             # all = is everything True?
 
         return isinstance(data, (int, float))
